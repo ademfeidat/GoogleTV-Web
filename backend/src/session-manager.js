@@ -135,5 +135,5 @@ export async function screenshot(id, ownerId) {
 export async function backendHealth() {
   const docker = await command(dockerBin, ["version", "--format", "{{.Server.Version}}"], { timeout: 10000 });
   const adbVersion = await command(adbBin, ["version"], { timeout: 10000 });
-  return { ok: true, docker, adb: adbVersion.split("\\n")[0], androidImage: image };
+  return { ok: true, docker, adb: adbVersion.split("\n")[0], androidImage: image };
 }

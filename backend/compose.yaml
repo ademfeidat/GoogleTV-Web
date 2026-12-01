@@ -1,0 +1,16 @@
+services:
+  googletv-backend:
+    build: .
+    container_name: googletv-web-backend
+    network_mode: host
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "8787"
+      # Android containers are created by the host Docker daemon.
+      ANDROID_TV_IMAGE: redroid/redroid:14.0.0-latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The backend needs Docker socket access. Keep this service private;
+    # never publish the Docker socket or this API directly to the internet.

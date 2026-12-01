@@ -4,7 +4,7 @@ import helmet from "helmet";
 import multer from "multer";
 import { WebSocketServer } from "ws";
 import { createServer } from "node:http";
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import {

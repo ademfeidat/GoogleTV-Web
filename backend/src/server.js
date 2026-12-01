@@ -8,8 +8,8 @@ import { timingSafeEqual } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import {
-  backendHealth, createSession, getSession, installApk,
-  listSessions, screenshot, sendKey, stopSession
+  backendHealth, createSession, deleteSession, getSession, installApk,
+  listSessions, screenshot, sendKey, startSession, stopSession
 } from "./session-manager.js";
 
 const app = express();
@@ -74,8 +74,16 @@ app.post("/api/sessions", async (req, res) => {
 app.get("/api/sessions/:id", ownedSession, (req, res) => res.json({ session: {
   id: req.session.id, status: req.session.status, createdAt: req.session.createdAt, image: req.session.image
 } }));
+app.post("/api/sessions/:id/stop", ownedSession, async (req, res) => {
+  try { await stopSession(req.params.id, req.ownerId); res.json({ ok: true, status: "stopped" }); }
+  catch (error) { res.status(502).json({ error: error.message }); }
+});
+app.post("/api/sessions/:id/start", ownedSession, async (req, res) => {
+  try { res.json({ session: await startSession(req.params.id, req.ownerId) }); }
+  catch (error) { res.status(502).json({ error: error.message }); }
+});
 app.delete("/api/sessions/:id", ownedSession, async (req, res) => {
-  try { await stopSession(req.params.id, req.ownerId); res.status(204).end(); }
+  try { await deleteSession(req.params.id, req.ownerId); res.status(204).end(); }
   catch (error) { res.status(502).json({ error: error.message }); }
 });
 app.post("/api/sessions/:id/keys", ownedSession, async (req, res) => {

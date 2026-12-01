@@ -51,7 +51,9 @@ Authenticated API (header `Authorization: Bearer <token>`):
 - `POST /api/sessions` — create Android session.
 - `GET /api/sessions` — list sessions for the private-beta token.
 - `GET /api/sessions/:id` — inspect a session.
-- `DELETE /api/sessions/:id` — stop container; preserve its data volume.
+- `POST /api/sessions/:id/stop` — stop the Android container while preserving its data.
+- `POST /api/sessions/:id/start` — resume the same container and data.
+- `DELETE /api/sessions/:id` — permanently delete the container and its data volume.
 - `POST /api/sessions/:id/keys` — JSON body `{"keyCode":19}`.
 - `POST /api/sessions/:id/apks` — multipart form field `file`, APK only.
 - `GET /api/sessions/:id/screenshot` — PNG screenshot.

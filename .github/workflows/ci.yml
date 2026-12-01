@@ -20,3 +20,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser smoke test
         run: npm run test:browser
+
+      - name: Install cloud backend dependencies
+        run: npm install --prefix backend
+      - name: Check cloud backend syntax
+        run: npm run --prefix backend check

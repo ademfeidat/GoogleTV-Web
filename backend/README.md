@@ -6,7 +6,8 @@ This service is the first server-side Android runtime integration. It is separat
 
 - Creates one Redroid Android 14 container per session.
 - Gives each session a dedicated Docker volume mounted at `/data`, retained after session stop.
-- Boots in 1920×1080 landscape mode at 30 FPS, with configurable CPU and memory limits.\n- Waits for Android boot completion before reporting a session as ready.
+- Boots in 1920×1080 landscape mode at 30 FPS, with configurable CPU and memory limits.
+- Waits for Android boot completion before reporting a session as ready.
 - Installs uploaded APK files through ADB.
 - Sends Android key events and returns screenshots.
 - Exposes a low-rate PNG-over-WebSocket preview for integration testing.
@@ -23,12 +24,12 @@ This service is the first server-side Android runtime integration. It is separat
 
 ## Host prerequisites
 
-1. Linux x86_64 host with Docker Engine and the Redroid-compatible binder kernel modules/devices. On Ubuntu/Debian, Redroid documents installing `linux-modules-extra-$(uname -r)` and loading `binder_linux` with `devices=\"binder,hwbinder,vndbinder\"`; Android 14 uses memfd and does not normally need legacy ashmem.
+1. Linux x86_64 host with Docker Engine and the Redroid-compatible binder kernel modules/devices. On Ubuntu/Debian, Redroid documents installing `linux-modules-extra-$(uname -r)` and loading `binder_linux` with `devices="binder,hwbinder,vndbinder"`; Android 14 uses memfd and does not normally need legacy ashmem.
 2. Docker CLI and ADB installed on the backend host.
 3. Network access to pull the configured Redroid image.
 4. Budget roughly 3 GB memory and 2 CPU cores per instance with the current defaults, plus host overhead and disk. Increase only after measuring the host.
 
-The service currently invokes the host `docker` and `adb` commands. Run it directly on the host first, or adapt the container deployment to mount the Docker socket and provide access to the host ADB server. Never publish the Docker socket or ADB port to the public internet.
+The service invokes the host `docker` and `adb` commands. The included Compose file uses host networking and mounts the Docker socket so ADB can reach the loopback-only published Android port. The Docker socket grants root-equivalent control of the host: keep the API private behind a firewall/reverse proxy and never publish the Docker socket or Android ADB ports to the public internet.
 
 ## Run
 
@@ -38,6 +39,9 @@ cp .env.example .env
 # Set GTV_API_TOKEN to a random secret in the process environment.
 npm install
 GTV_API_TOKEN='use-a-long-random-secret' npm start
+
+# Or, after editing .env with your secret:
+docker compose -f compose.yaml up -d --build
 ```
 
 Health check: `GET /health`

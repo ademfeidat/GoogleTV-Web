@@ -8,7 +8,9 @@ const image = process.env.ANDROID_TV_IMAGE || "redroid/redroid:14.0.0-latest";
 const network = process.env.ANDROID_DOCKER_NETWORK || "bridge";
 const adbBin = process.env.ADB_BIN || "adb";
 const dockerBin = process.env.DOCKER_BIN || "docker";
-const startupTimeoutMs = Number(process.env.ANDROID_STARTUP_TIMEOUT_MS || 120000);
+const startupTimeoutMs = Number(process.env.ANDROID_STARTUP_TIMEOUT_MS || 180000);
+const memoryLimit = process.env.ANDROID_CONTAINER_MEMORY || "3g";
+const cpuLimit = process.env.ANDROID_CONTAINER_CPUS || "2.0";
 
 async function command(file, args, options = {}) {
   const { stdout = "", stderr = "" } = await run(file, args, {
@@ -49,10 +51,15 @@ export async function createSession(ownerId) {
     "run", "-d", "--name", name, "--label", "googletv-web.managed=true",
     "--label", `googletv-web.session=${id}`,
     "--network", network, "--privileged",
+    "--memory", memoryLimit, "--cpus", cpuLimit,
     "--restart", "unless-stopped",
     "-v", `${volume}:/data`,
     "-p", "127.0.0.1::5555",
-    image
+    image,
+    "androidboot.redroid_width=1920",
+    "androidboot.redroid_height=1080",
+    "androidboot.redroid_dpi=240",
+    "androidboot.redroid_fps=30"
   ];
 
   await command(dockerBin, ["volume", "create", volume]);

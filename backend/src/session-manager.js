@@ -108,10 +108,32 @@ export function listSessions(ownerId) {
 export async function stopSession(id, ownerId) {
   const session = getSession(id, ownerId);
   if (!session) return false;
+  if (session.status !== "stopped") {
+    await command(adbBin, ["disconnect", session.serial]).catch(() => {});
+    await command(dockerBin, ["stop", session.name]);
+    session.status = "stopped";
+  }
+  // Keep both the container and named /data volume so this session can resume.
+  return true;
+}
+
+export async function startSession(id, ownerId) {
+  const session = getSession(id, ownerId);
+  if (!session) throw new Error("Session not found.");
+  if (session.status === "running") return publicSession(session);
+  await command(dockerBin, ["start", session.name], { timeout: 60000 });
+  await waitForDevice(session.serial);
+  session.status = "running";
+  return publicSession(session);
+}
+
+export async function deleteSession(id, ownerId) {
+  const session = getSession(id, ownerId);
+  if (!session) return false;
   await command(adbBin, ["disconnect", session.serial]).catch(() => {});
-  await command(dockerBin, ["rm", "-f", session.name]);
+  await command(dockerBin, ["rm", "-f", session.name]).catch(() => {});
+  await command(dockerBin, ["volume", "rm", session.volume]);
   sessions.delete(id);
-  // Keep the named /data volume so the user's Android data survives a stop.
   return true;
 }
 

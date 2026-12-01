@@ -43,7 +43,7 @@ function safeEqual(a, b) {
 }
 function authenticate(req, res, next) {
   if (!apiToken) return res.status(503).json({ error: "Backend is not configured: set GTV_API_TOKEN." });
-  const supplied = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+  const supplied = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   if (!safeEqual(supplied, apiToken)) return res.status(401).json({ error: "Unauthorized." });
   // A single configured token is a private beta gate, not multi-user identity.
   req.ownerId = "private-beta";
@@ -104,10 +104,10 @@ app.get("/api/sessions/:id/screenshot", ownedSession, async (req, res) => {
 const wss = new WebSocketServer({ noServer: true });
 server.on("upgrade", (request, socket, head) => {
   const url = new URL(request.url, "http://localhost");
-  const match = url.pathname.match(/^\\/api\\/sessions\\/([a-f0-9-]+)\\/screen$/i);
+  const match = url.pathname.match(/^\/api\/sessions\/([a-f0-9-]+)\/screen$/i);
   const token = url.searchParams.get("token") || "";
   if (!match || !apiToken || !safeEqual(token, apiToken) || !getSession(match[1], "private-beta")) {
-    socket.write("HTTP/1.1 401 Unauthorized\\r\\n\\r\\n");
+    socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
     socket.destroy();
     return;
   }

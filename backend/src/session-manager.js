@@ -111,12 +111,11 @@ export async function stopSession(id, ownerId) {
 export async function sendKey(id, ownerId, keyCode) {
   const session = getSession(id, ownerId);
   if (!session) throw new Error("Session not found.");
-  const allowed = new Set([3, 4, 19, 20, 21, 22, 23, 24, 25, 26, 82,  KEYCODE_HOME]);
+  const allowed = new Set([3, 4, 19, 20, 21, 22, 23, 24, 25, 26, 82]);
   if (!allowed.has(keyCode)) throw new Error("Unsupported Android key code.");
   return adb(session.serial, "shell", "input", "keyevent", String(keyCode));
 }
 
-const KEYCODE_HOME = 3;
 
 export async function installApk(id, ownerId, apkPath) {
   const session = getSession(id, ownerId);

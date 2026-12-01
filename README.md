@@ -1,11 +1,11 @@
 # GoogleTV-Web
 
-Experimental x86 virtual machine launcher for running a compatible Android-x86 / Android TV ISO inside a browser tab.
+GoogleTV-Web is moving from a browser-local x86 prototype toward a cloud-hosted Android TV environment. The existing browser VM remains a legacy experiment; the new backend work is isolated in `backend/` on `feat/cloud-android-tv-backend`.
 
 ## Compatibility reality
 This is not a Google-certified Google TV implementation and does not stream Google's operating system. It embeds the open-source `v86` x86-to-WebAssembly emulator. v86 supports 32-bit x86 guests; upstream lists Android-x86 4.4-r2 as tested. Android TV 7.1 and later are unverified and may fail to boot or run slowly. Google Play certification, DRM/HDCP, Widevine, hardware video acceleration and ARM-only APKs are not provided.
 
-## Current scope (0.9.5)
+## Legacy browser VM scope (0.9.5)
 - Browser ISO and firmware selection.
 - Selectable 256 MB, 384 MB or 512 MB guest RAM profiles. Lower-memory modes are experimental and may not boot Android; the chosen RAM size is included in snapshot compatibility checks.
 - Optional raw hard-disk image attachment as v86 `hda` (select an existing `.img`, `.raw` or `.bin` image).
@@ -33,5 +33,8 @@ Run `npm install`, then `npm run dev`. Use `npm run build` for a production buil
 Snapshots remain in the current browser profile using IndexedDB. Restoring requires the same ISO and firmware files and the same emulator build/options. Browser quota, private browsing policies, clearing site data or changing browsers can remove or prevent snapshots. Do not treat this as a backup. The file checks compare name, size and last-modified time, not a cryptographic hash. Local disk backups are keyed to those same metadata fields; changing the source file metadata means the old backup will not be offered automatically.
 
 Firmware binaries are not bundled. Verify their source and redistribution rights before deployment. See `docs/BOOTSTRAP.md`.
+
+## Cloud Android runtime (experimental)
+The `backend/` directory contains an initial Redroid-based Android 14 session service: Docker container lifecycle, per-session `/data` volumes, ADB APK installation and key events, screenshots, and a low-rate PNG WebSocket preview. It is not yet connected to the frontend. It requires a persistent Linux Docker host with compatible binder support; Vercel serverless cannot host the Android runtime. It is not Google-certified Google TV and does not bundle Play Store or Google Play Services. Read [`backend/README.md`](backend/README.md) for prerequisites, API routes, limitations, and deployment safety requirements.
 
 Project source: MIT. Emulator dependency: BSD-2-Clause; see upstream license.
